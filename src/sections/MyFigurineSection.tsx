@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Heart, Cookie, Sparkles, Gift, Edit2, Bookmark, Check, Trash2 } from 'lucide-react';
+import { Heart, Cookie, Sparkles, Gift, Edit2, Check } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { SHOP_ITEMS, getShopItemById, getSpeciesById } from '../data/catalog';
 import { PetRoomStage } from '../components/PetRoomStage';
@@ -14,15 +14,11 @@ export function MyFigurineSection() {
     profile,
     pets,
     inventory,
-    outfits,
     decorations,
     interactWithPet,
     equipPetItem,
     renamePet,
     setActiveRoom,
-    saveOutfitPreset,
-    applyOutfitPreset,
-    deleteOutfitPreset,
     placeRoomDecoration,
     removeRoomDecoration,
   } = useApp();
@@ -33,10 +29,9 @@ export function MyFigurineSection() {
 
   const [reaction, setReaction] = useState<PetReaction>('idle');
   const [dialogue, setDialogue] = useState<string>(species.dialogues.idle[0]);
-  const [customTab, setCustomTab] = useState<'wardrobe' | 'treats' | 'room' | 'looks'>('wardrobe');
+  const [customTab, setCustomTab] = useState<'wardrobe' | 'treats' | 'room'>('wardrobe');
   const [editingName, setEditingName] = useState(false);
   const [nicknameInput, setNicknameInput] = useState(activePet?.nickname || species.name);
-  const [lookName, setLookName] = useState('');
   const [miniGamesOpen, setMiniGamesOpen] = useState(false);
 
   if (!activePet) {
@@ -48,9 +43,13 @@ export function MyFigurineSection() {
   }
 
   const ownedItemIds = new Set(inventory.map((i) => i.itemId));
-  const ownedClothes = SHOP_ITEMS.filter((i) => i.category === 'clothing' && ownedItemIds.has(i.id));
   const ownedHats = SHOP_ITEMS.filter((i) => i.category === 'hat' && ownedItemIds.has(i.id));
-  const ownedAcc = SHOP_ITEMS.filter((i) => i.category === 'accessory' && ownedItemIds.has(i.id));
+  const ownedGlasses = SHOP_ITEMS.filter(
+    (i) => i.category === 'accessory' && i.id.includes('glasses') && ownedItemIds.has(i.id)
+  );
+  const ownedAcc = SHOP_ITEMS.filter(
+    (i) => i.category === 'accessory' && !i.id.includes('glasses') && ownedItemIds.has(i.id)
+  );
   const ownedToys = SHOP_ITEMS.filter((i) => i.category === 'toy' && ownedItemIds.has(i.id));
   const ownedFoods = inventory
     .map((inv) => ({ inv, item: getShopItemById(inv.itemId) }))
@@ -110,13 +109,6 @@ export function MyFigurineSection() {
     e.preventDefault();
     await renamePet(activePet, nicknameInput);
     setEditingName(false);
-  };
-
-  const handleSaveLook = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!lookName.trim()) return;
-    await saveOutfitPreset(lookName, activePet);
-    setLookName('');
   };
 
   const indicators = [
@@ -258,13 +250,12 @@ export function MyFigurineSection() {
 
         {/* Right: Customization & Treats Panel */}
         <div className="lg:col-span-5 bg-white/90 backdrop-blur-xs rounded-3xl p-5 sm:p-6 border border-[#F2D3DF] shadow-[0_10px_28px_-14px_rgba(216,90,130,0.2)] space-y-5">
-          <div className="grid grid-cols-4 gap-1 p-1 bg-[#FFF1F6] border border-[#F4DCE6] rounded-xl">
+          <div className="grid grid-cols-3 gap-1 p-1 bg-[#FFF1F6] border border-[#F4DCE6] rounded-xl">
             {(
               [
-                ['wardrobe', 'Dress Up'],
-                ['treats', 'Treats'],
+                ['wardrobe', 'Hats & Gear'],
+                ['treats', 'Snacks'],
                 ['room', 'Room'],
-                ['looks', 'Outfits'],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -285,8 +276,8 @@ export function MyFigurineSection() {
           {customTab === 'wardrobe' && (
             <div className="space-y-4 max-h-[430px] overflow-y-auto pr-1">
               {[
-                { title: 'Clothing', slot: 'outfit' as const, items: ownedClothes, equipped: activePet.equippedOutfitId },
                 { title: 'Hats', slot: 'hat' as const, items: ownedHats, equipped: activePet.equippedHatId },
+                { title: 'Glasses', slot: 'accessory' as const, items: ownedGlasses, equipped: activePet.equippedAccessoryId },
                 { title: 'Accessories', slot: 'accessory' as const, items: ownedAcc, equipped: activePet.equippedAccessoryId },
                 { title: 'Holdable Toys', slot: 'toy' as const, items: ownedToys, equipped: activePet.equippedToyId },
               ].map((group) => (
@@ -450,65 +441,6 @@ export function MyFigurineSection() {
             </div>
           )}
 
-          {customTab === 'looks' && (
-            <div className="space-y-4 max-h-[430px] overflow-y-auto pr-1">
-              <form onSubmit={handleSaveLook} className="flex gap-2">
-                <input
-                  type="text"
-                  maxLength={40}
-                  value={lookName}
-                  onChange={(e) => setLookName(e.target.value)}
-                  placeholder="Name current outfit look..."
-                  className="flex-1 px-3.5 py-2 rounded-xl border border-[#E5D4DD] text-xs focus:outline-none focus:border-[#D85A82]"
-                />
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#D85A82] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer shrink-0"
-                >
-                  <Bookmark className="w-3.5 h-3.5" /> Save
-                </button>
-              </form>
-
-              {outfits.length === 0 ? (
-                <p className="text-xs text-[#8C7A85] py-6 text-center">
-                  Dress up your Fig and save favorite outfit combinations here.
-                </p>
-              ) : (
-                <div className="space-y-2">
-                  {outfits.map((preset) => (
-                    <div
-                      key={preset.id}
-                      className="p-3 rounded-2xl border border-[#EFE2E8] flex items-center justify-between gap-3"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold text-[#332732] truncate">{preset.name}</p>
-                        <p className="text-[11px] text-[#7A6B75]">
-                          {getSpeciesById(preset.petId).name}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => void applyOutfitPreset(preset)}
-                          className="px-3 py-1.5 rounded-lg bg-[#FFF0F5] text-[#C24570] text-xs font-semibold cursor-pointer"
-                        >
-                          Wear
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void deleteOutfitPreset(preset.id)}
-                          aria-label={`Delete ${preset.name}`}
-                          className="p-1.5 rounded-lg text-[#7A6B75] hover:text-[#C23F5B] cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
         </div>
       </div>
 

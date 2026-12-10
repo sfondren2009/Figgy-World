@@ -163,7 +163,33 @@ export function ShopItemArt({ item, size = 48 }: { item: ShopItem; size?: number
         </g>
       )}
 
-      {item.category === 'accessory' && (
+      {item.category === 'accessory' && item.id.includes('glasses') && (
+        <g>
+          <circle
+            cx="24"
+            cy="37"
+            r="10"
+            fill={item.secondaryColor || '#FCE8EE'}
+            fillOpacity="0.45"
+            stroke={item.swatchColor}
+            strokeWidth="3.2"
+          />
+          <circle
+            cx="48"
+            cy="37"
+            r="10"
+            fill={item.secondaryColor || '#FCE8EE'}
+            fillOpacity="0.45"
+            stroke={item.swatchColor}
+            strokeWidth="3.2"
+          />
+          <path d="M 34 36 Q 36 33 38 36" fill="none" stroke={item.swatchColor} strokeWidth="3" strokeLinecap="round" />
+          <line x1="12" y1="34" x2="15" y2="36" stroke={item.swatchColor} strokeWidth="2.8" strokeLinecap="round" />
+          <line x1="60" y1="34" x2="57" y2="36" stroke={item.swatchColor} strokeWidth="2.8" strokeLinecap="round" />
+        </g>
+      )}
+
+      {item.category === 'accessory' && !item.id.includes('glasses') && (
         <g>
           <path d="M 36 36 L 17 24 Q 14 36 17 48 Z" fill={item.swatchColor} stroke="#FFF" strokeWidth="1.3" />
           <path d="M 36 36 L 55 24 Q 58 36 55 48 Z" fill={item.swatchColor} stroke="#FFF" strokeWidth="1.3" />

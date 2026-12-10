@@ -1,6 +1,5 @@
-import { Trash2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { getShopItemById, getSpeciesById } from '../data/catalog';
+import { getShopItemById } from '../data/catalog';
 import { ShopItemArt } from '../components/ShopItemArt';
 import { parseAccessoryIds, toggleAccessorySelection } from '../lib/accessories';
 import type { AppTab, ShopItem } from '../types/app';
@@ -10,12 +9,9 @@ export function InventorySection({ onNavigate }: { onNavigate: (tab: AppTab) => 
     profile,
     pets,
     inventory,
-    outfits,
     equipPetItem,
     setActiveRoom,
     interactWithPet,
-    applyOutfitPreset,
-    deleteOutfitPreset,
   } = useApp();
 
   const activePet = pets.find((p) => p.id === profile?.activePetId) || pets[0];
@@ -27,7 +23,6 @@ export function InventorySection({ onNavigate }: { onNavigate: (tab: AppTab) => 
       return parseAccessoryIds(activePet.equippedAccessoryId).includes(item.id);
     }
     return (
-      activePet.equippedOutfitId === item.id ||
       activePet.equippedHatId === item.id ||
       activePet.equippedToyId === item.id
     );
@@ -50,25 +45,27 @@ export function InventorySection({ onNavigate }: { onNavigate: (tab: AppTab) => 
     }
     const equipped = isItemEquipped(item);
     const next = equipped ? '' : item.id;
-    if (item.category === 'clothing') await equipPetItem(activePet, 'outfit', next);
-    else if (item.category === 'hat') await equipPetItem(activePet, 'hat', next);
+    if (item.category === 'hat') await equipPetItem(activePet, 'hat', next);
     else if (item.category === 'toy') await equipPetItem(activePet, 'toy', next);
     else if (item.category === 'animation') await interactWithPet(activePet, 'trick');
   };
 
   const resolvedItems = inventory
     .map((inv) => ({ inv, item: getShopItemById(inv.itemId) }))
-    .filter((entry): entry is { inv: typeof entry.inv; item: ShopItem } => Boolean(entry.item));
+    .filter(
+      (entry): entry is { inv: typeof entry.inv; item: ShopItem } =>
+        entry.item !== undefined && entry.item.category !== 'clothing'
+    );
 
   return (
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#332732]">
-            Inventory &amp; Saved Outfits
+            My Inventory
           </h1>
           <p className="text-sm text-[#6B5A66]">
-            Manage items for {activePet ? activePet.nickname : 'your Fig'} or switch saved outfit combinations.
+            Manage hats, glasses, snacks, accessories, and room items for {activePet ? activePet.nickname : 'your Fig'}.
           </p>
         </div>
         <button
@@ -89,14 +86,20 @@ export function InventorySection({ onNavigate }: { onNavigate: (tab: AppTab) => 
         {resolvedItems.length === 0 ? (
           <div className="bg-white/90 backdrop-blur-xs rounded-3xl p-8 border border-[#F2D3DF] shadow-[0_10px_28px_-14px_rgba(216,90,130,0.18)] text-center">
             <p className="text-sm text-[#6B5A66]">
-              Your inventory only has the starter bedroom right now. Visit the Shop to pick up clothes, treats, and decor!
+              Your inventory only has the starter bedroom right now. Visit the Shop to pick up hats, glasses, snacks, and decor!
             </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {resolvedItems.map(({ inv, item }) => {
               const equipped = isItemEquipped(item);
-              const canEquip = ['clothing', 'hat', 'accessory', 'toy', 'background'].includes(item.category);
+              const canEquip = ['hat', 'accessory', 'toy', 'background'].includes(item.category);
+              const labelCategory =
+                item.category === 'food'
+                  ? 'snack'
+                  : item.id.includes('glasses')
+                    ? 'glasses'
+                    : item.category;
               return (
                 <div
                   key={item.id}
@@ -111,7 +114,7 @@ export function InventorySection({ onNavigate }: { onNavigate: (tab: AppTab) => 
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-[#332732] truncate">{item.name}</p>
                       <p className="text-xs text-[#7A6B75]">
-                        {item.category}
+                        {labelCategory}
                         {item.consumable ? ` · Qty ${inv.quantity}` : ''}
                         {equipped ? ' · Equipped' : ''}
                       </p>
@@ -148,54 +151,6 @@ export function InventorySection({ onNavigate }: { onNavigate: (tab: AppTab) => 
                 </div>
               );
             })}
-          </div>
-        )}
-      </section>
-
-      {/* Saved Outfit Combinations */}
-      <section className="space-y-4">
-        <h2 className="font-display text-lg font-bold text-[#332732]">
-          Saved Outfit Combinations ({outfits.length})
-        </h2>
-
-        {outfits.length === 0 ? (
-          <div className="bg-white/90 backdrop-blur-xs rounded-3xl p-8 border border-[#F2D3DF] shadow-[0_10px_28px_-14px_rgba(216,90,130,0.18)] text-center">
-            <p className="text-sm text-[#6B5A66]">
-              Save favorite outfit combinations in the “Fig Hub” studio to swap looks in one tap.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {outfits.map((preset) => (
-              <div
-                key={preset.id}
-                className="bg-white/90 backdrop-blur-xs rounded-2xl p-4 border border-[#F2D3DF] shadow-[0_8px_22px_-12px_rgba(216,90,130,0.16)] flex items-center justify-between gap-3"
-              >
-                <div className="min-w-0">
-                  <p className="text-sm font-bold text-[#332732] truncate">{preset.name}</p>
-                  <p className="text-xs text-[#7A6B75]">
-                    For {getSpeciesById(preset.petId).name}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => void applyOutfitPreset(preset)}
-                    className="px-3 py-1.5 rounded-xl bg-[#D85A82] text-white text-xs font-semibold cursor-pointer"
-                  >
-                    Apply Look
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void deleteOutfitPreset(preset.id)}
-                    aria-label={`Delete ${preset.name}`}
-                    className="p-2 rounded-xl text-[#7A6B75] hover:text-[#C23F5B] cursor-pointer"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
           </div>
         )}
       </section>

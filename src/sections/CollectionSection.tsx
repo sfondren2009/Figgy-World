@@ -103,7 +103,6 @@ export function CollectionSection({ onNavigate }: { onNavigate: (tab: AppTab) =>
                     speciesId={sp.id}
                     size="md"
                     locked={!owned}
-                    equippedOutfitId={owned?.equippedOutfitId}
                     equippedHatId={owned?.equippedHatId}
                     equippedAccessoryId={owned?.equippedAccessoryId}
                     equippedToyId={owned?.equippedToyId}

@@ -1003,109 +1003,6 @@ export const PET_SPECIES: PetSpecies[] = [
 ];
 
 export const SHOP_ITEMS: ShopItem[] = [
-  // Clothing (Outfits)
-  {
-    id: 'outfit_strawberry_cardigan',
-    name: 'Strawberry Knit Cardigan',
-    category: 'clothing',
-    rarity: 'Common',
-    price: 45,
-    description: 'Soft rose ribbed cardigan with tiny cream buttons.',
-    swatchColor: '#F39CB2',
-    secondaryColor: '#FFF5F7',
-    alwaysAvailable: true,
-  },
-  {
-    id: 'outfit_sky_overalls',
-    name: 'Sky Denim Overalls',
-    category: 'clothing',
-    rarity: 'Uncommon',
-    price: 75,
-    description: 'Baby blue play overalls with brass pocket clasps.',
-    swatchColor: '#97C8EB',
-    secondaryColor: '#F6E7B2',
-  },
-  {
-    id: 'outfit_matcha_hoodie',
-    name: 'Matcha Froggy Hoodie',
-    category: 'clothing',
-    rarity: 'Uncommon',
-    price: 90,
-    description: 'Cozy sage fleece pullover with a cream pocket.',
-    swatchColor: '#9FCC9A',
-    secondaryColor: '#F4F9F2',
-  },
-  {
-    id: 'outfit_cherry_pinafore',
-    name: 'Cherry Picnic Pinafore',
-    category: 'clothing',
-    rarity: 'Rare',
-    price: 115,
-    description: 'Gingham-trimmed blush apron dress with ruffled straps.',
-    swatchColor: '#F27D9B',
-    secondaryColor: '#FFF7F9',
-  },
-  {
-    id: 'outfit_lavender_cape',
-    name: 'Lavender Sailor Cape',
-    category: 'clothing',
-    rarity: 'Rare',
-    price: 110,
-    description: 'Pleated lilac capelet with ribbon tie.',
-    swatchColor: '#C5B3EE',
-    secondaryColor: '#FFFFFF',
-  },
-  {
-    id: 'outfit_butter_raincoat',
-    name: 'Buttercup Raincoat',
-    category: 'clothing',
-    rarity: 'Rare',
-    price: 125,
-    description: 'Sunny yellow matte poncho for cozy rainy days.',
-    swatchColor: '#F7D774',
-    secondaryColor: '#FFEFC2',
-  },
-  {
-    id: 'outfit_cloud_pajamas',
-    name: 'Cloud Nine Pajamas',
-    category: 'clothing',
-    rarity: 'Epic',
-    price: 165,
-    description: 'Baby blue satin sleepwear printed with tiny moons.',
-    swatchColor: '#A9D6F5',
-    secondaryColor: '#FFF8D6',
-  },
-  {
-    id: 'outfit_cozy_kimono',
-    name: 'Blossom Festival Haori',
-    category: 'clothing',
-    rarity: 'Epic',
-    price: 185,
-    description: 'Silk pastel coral jacket with woven cream sash.',
-    swatchColor: '#F59BB1',
-    secondaryColor: '#F6DE99',
-  },
-  {
-    id: 'outfit_starlight_cloak',
-    name: 'Starlight Velvet Cloak',
-    category: 'clothing',
-    rarity: 'Legendary',
-    price: 220,
-    description: 'Plum-velvet collector cloak trimmed with golden thread.',
-    swatchColor: '#6D548A',
-    secondaryColor: '#F2C96B',
-  },
-  {
-    id: 'outfit_peachy_sweater',
-    name: 'Peach Ribbon Sweater',
-    category: 'clothing',
-    rarity: 'Common',
-    price: 55,
-    description: 'Soft peach cable-knit pullover with cream collar trim.',
-    swatchColor: '#F8B9A8',
-    secondaryColor: '#FFF5EF',
-  },
-
   // Hats
   {
     id: 'hat_cream_beret',
@@ -1129,6 +1026,16 @@ export const SHOP_ITEMS: ShopItem[] = [
     secondaryColor: '#C5E6C7',
   },
   {
+    id: 'hat_straw_sunhat',
+    name: 'Meadow Straw Hat',
+    category: 'hat',
+    rarity: 'Uncommon',
+    price: 70,
+    description: 'Woven butter-cream sunhat tied with a blush ribbon.',
+    swatchColor: '#F3D999',
+    secondaryColor: '#F39CB2',
+  },
+  {
     id: 'hat_bunny_headband',
     name: 'Plush Bunny Ears',
     category: 'hat',
@@ -1147,6 +1054,16 @@ export const SHOP_ITEMS: ShopItem[] = [
     description: 'Puffy cream bakery toque for sweet savings.',
     swatchColor: '#FFFFFF',
     secondaryColor: '#F5D6BA',
+  },
+  {
+    id: 'hat_frog_beanie',
+    name: 'Froggy Knit Beanie',
+    category: 'hat',
+    rarity: 'Epic',
+    price: 135,
+    description: 'Cozy sage knit cap topped with cute plush frog eyes.',
+    swatchColor: '#9FCC9A',
+    secondaryColor: '#FFF8F0',
   },
   {
     id: 'hat_royal_crown',
@@ -1180,6 +1097,26 @@ export const SHOP_ITEMS: ShopItem[] = [
     description: 'Scholarly rose-gold wire frames.',
     swatchColor: '#D98E73',
     secondaryColor: '#FCE8EE',
+  },
+  {
+    id: 'acc_heart_glasses',
+    name: 'Blush Heart Glasses',
+    category: 'accessory',
+    rarity: 'Rare',
+    price: 85,
+    description: 'Sweet pastel pink frames with rosy tinted lenses.',
+    swatchColor: '#EF7C9E',
+    secondaryColor: '#FFD9E7',
+  },
+  {
+    id: 'acc_star_glasses',
+    name: 'Honey Star Shades',
+    category: 'accessory',
+    rarity: 'Epic',
+    price: 120,
+    description: 'Playful golden-rimmed frames with warm amber tint.',
+    swatchColor: '#E9B949',
+    secondaryColor: '#FFF3C4',
   },
   {
     id: 'acc_berry_hairclip',
@@ -1297,6 +1234,32 @@ export const SHOP_ITEMS: ShopItem[] = [
     consumable: true,
     alwaysAvailable: true,
     statsBoost: { hunger: 45, happiness: 30, energy: 25, playfulness: 15 },
+  },
+  {
+    id: 'food_berry_parfait',
+    name: 'Berry Cream Parfait',
+    category: 'food',
+    rarity: 'Uncommon',
+    price: 22,
+    description: 'Layered strawberry yogurt cup. +32 Hunger, +20 Happiness.',
+    swatchColor: '#F27D9B',
+    secondaryColor: '#FFF4F7',
+    consumable: true,
+    alwaysAvailable: true,
+    statsBoost: { hunger: 32, happiness: 20, energy: 10 },
+  },
+  {
+    id: 'food_peach_taiyaki',
+    name: 'Peach Custard Taiyaki',
+    category: 'food',
+    rarity: 'Rare',
+    price: 28,
+    description: 'Warm waffle treat filled with peach cream. +28 Hunger, +22 Energy.',
+    swatchColor: '#F6AE91',
+    secondaryColor: '#FFEAD8',
+    consumable: true,
+    alwaysAvailable: true,
+    statsBoost: { hunger: 28, happiness: 18, energy: 22 },
   },
 
   // Toys
@@ -1564,8 +1527,9 @@ export const RARITY_TEXT_STYLES: Record<string, string> = {
 export interface WeeklyShopRotation {
   figurines: PetSpecies[];
   backgrounds: ShopItem[];
-  outfits: ShopItem[];
+  hatsAndGlasses: ShopItem[];
   accessories: ShopItem[];
+  snacks: ShopItem[];
 }
 
 function pickUniqueRotating<T extends { id: string }>(
@@ -1600,12 +1564,12 @@ function pickUniqueRotating<T extends { id: string }>(
 }
 
 /**
- * Deterministic Weekly Shop Rotation (16 curated items every week):
+ * Deterministic Weekly Shop Rotation:
  * - 4 Figurines (always across 4 DIFFERENT rarities)
+ * - 4 Hats & Glasses
+ * - 4 Accessories & Props
  * - 4 Backgrounds
- * - 4 Outfits
- * - 4 Accessories (wearables, headwear, and holdable props)
- * Identical for every user worldwide for the entire UTC ISO week.
+ * - Plus all yummy Snacks always stocked to treat your Fig!
  */
 export function getWeeklyShopRotation(weekIndex: number): WeeklyShopRotation {
   const rarityCombos: ReadonlyArray<ReadonlyArray<PetSpecies['rarity']>> = [
@@ -1628,16 +1592,20 @@ export function getWeeklyShopRotation(weekIndex: number): WeeklyShopRotation {
     .filter((p): p is PetSpecies => Boolean(p));
 
   const backgroundsPool = SHOP_ITEMS.filter((i) => i.category === 'background' && i.price > 0);
-  const outfitsPool = SHOP_ITEMS.filter((i) => i.category === 'clothing' && i.price > 0);
-  const accessoriesPool = SHOP_ITEMS.filter(
-    (i) => (i.category === 'accessory' || i.category === 'hat' || i.category === 'toy') && i.price > 0
+  const hatsAndGlassesPool = SHOP_ITEMS.filter(
+    (i) => (i.category === 'hat' || i.id.includes('glasses')) && i.price > 0
   );
+  const accessoriesPool = SHOP_ITEMS.filter(
+    (i) => ((i.category === 'accessory' && !i.id.includes('glasses')) || i.category === 'toy') && i.price > 0
+  );
+  const snacks = SHOP_ITEMS.filter((i) => i.category === 'food');
 
   return {
     figurines,
     backgrounds: pickUniqueRotating(backgroundsPool, 4, weekIndex, 1),
-    outfits: pickUniqueRotating(outfitsPool, 4, weekIndex, 3),
+    hatsAndGlasses: pickUniqueRotating(hatsAndGlassesPool, 4, weekIndex, 3),
     accessories: pickUniqueRotating(accessoriesPool, 4, weekIndex, 7),
+    snacks,
   };
 }
 

@@ -125,7 +125,7 @@ export function DevPanelModal({ onClose }: DevPanelModalProps) {
 
         <p className="text-xs text-[#6B5A66] bg-gradient-to-r from-[#FFF3F8] to-[#F4F0FF] border border-[#F3D9E5] rounded-2xl px-3.5 py-2.5 leading-relaxed">
           {activeTool === 'unlock_all'
-            ? 'Enter the developer code to unlock every Fig figurine, background, outfit, accessory, and collectible in your own account without spending points.'
+            ? 'Enter the developer code to unlock every Fig figurine, background, hat, glasses, snack, accessory, and collectible in your own account without spending points.'
             : 'Enter the developer code to grant +1,000,000 Star Points to your own account.'}
         </p>
 

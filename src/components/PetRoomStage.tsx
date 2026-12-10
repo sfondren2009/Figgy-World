@@ -116,7 +116,6 @@ export function PetRoomStage({
         <VinylFigurine
           speciesId={pet.speciesId}
           reaction={reaction}
-          equippedOutfitId={pet.equippedOutfitId}
           equippedHatId={pet.equippedHatId}
           equippedAccessoryId={pet.equippedAccessoryId}
           equippedToyId={pet.equippedToyId}

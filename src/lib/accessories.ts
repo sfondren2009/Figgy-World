@@ -2,6 +2,8 @@ export type AccessoryZone = 'eyes' | 'cheeks' | 'neck' | 'ear' | 'halo';
 
 const ACCESSORY_ZONE_MAP: Record<string, AccessoryZone> = {
   acc_round_glasses: 'eyes',
+  acc_heart_glasses: 'eyes',
+  acc_star_glasses: 'eyes',
   acc_cheek_hearts: 'cheeks',
   acc_satin_bow: 'neck',
   acc_lavender_scarf: 'neck',

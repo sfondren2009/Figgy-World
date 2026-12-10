@@ -10,14 +10,21 @@ import { ShopItemArt } from '../components/ShopItemArt';
 import { VinylFigurine } from '../components/VinylFigurine';
 import type { PetSpecies, ShopItem } from '../types/app';
 
-type ShopFilter = 'all' | 'figurines' | 'backgrounds' | 'outfits' | 'accessories';
+type ShopFilter =
+  | 'all'
+  | 'figurines'
+  | 'hats_glasses'
+  | 'snacks'
+  | 'accessories'
+  | 'backgrounds';
 
 const SHOP_FILTERS: { id: ShopFilter; label: string }[] = [
   { id: 'all', label: 'All Items' },
   { id: 'figurines', label: 'Figurines' },
-  { id: 'backgrounds', label: 'Backgrounds' },
-  { id: 'outfits', label: 'Outfits' },
+  { id: 'hats_glasses', label: 'Hats & Glasses' },
+  { id: 'snacks', label: 'Snacks' },
   { id: 'accessories', label: 'Accessories' },
+  { id: 'backgrounds', label: 'Backgrounds' },
 ];
 
 function formatCountdown(targetMs: number, nowMs: number): string {
@@ -55,6 +62,15 @@ export function ShopSection() {
   const isOwnedShopItem = (item: ShopItem) =>
     item.id === 'room_pastel_nursery' || (!item.consumable && invMap.has(item.id));
 
+  const getItemCategoryLabel = (item: ShopItem) => {
+    if (item.category === 'background') return 'Background';
+    if (item.category === 'hat') return 'Hat';
+    if (item.id.includes('glasses')) return 'Glasses';
+    if (item.category === 'food') return 'Snack';
+    if (item.category === 'toy') return 'Holdable Prop';
+    return 'Accessory';
+  };
+
   const handleConfirmPurchase = async () => {
     if (previewItem) {
       if (isOwnedShopItem(previewItem)) return;
@@ -75,6 +91,7 @@ export function ShopSection() {
 
   const renderShopItemCard = (item: ShopItem, sectionLabel: string) => {
     const owned = isOwnedShopItem(item);
+    const qtyInBag = item.consumable ? invMap.get(item.id)?.quantity ?? 0 : 0;
     const canAfford = coins >= item.price;
 
     return (
@@ -87,11 +104,15 @@ export function ShopSection() {
             <span className={`font-semibold ${RARITY_TEXT_STYLES[item.rarity]}`}>
               {item.rarity} · {sectionLabel}
             </span>
-            {owned && (
+            {owned ? (
               <span className="text-[#3C7A52] font-semibold inline-flex items-center gap-1">
                 <Check className="w-3.5 h-3.5" /> Owned
               </span>
-            )}
+            ) : qtyInBag > 0 ? (
+              <span className="text-[#C24570] font-semibold tabular-nums">
+                In Bag: x{qtyInBag}
+              </span>
+            ) : null}
           </div>
 
           <button
@@ -155,13 +176,13 @@ export function ShopSection() {
       <div className="rounded-3xl p-5 sm:p-7 bg-gradient-to-r from-[#FFE7F0] via-[#FFF3F7] to-[#EFEBFF] border border-[#F1CAD9] shadow-[0_12px_34px_-16px_rgba(216,90,130,0.28)] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="space-y-1.5">
           <p className="text-xs font-semibold text-[#C24570]">
-            Week {weekNumber} Curated Boutique · 16 Exclusive Weekly Items
+            Week {weekNumber} Curated Boutique · Figs, Hats, Glasses &amp; Snacks
           </p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#332732]">
             Figgy World Shop
           </h1>
           <p className="text-sm text-[#5E4D59] max-w-2xl">
-            Every Monday brings a fresh 16-item drop—4 Figs across 4 distinct rarities, 4 Backgrounds, 4 Outfits, and 4 Accessories. Anything you buy stays in your inventory forever!
+            Every Monday refreshes 16 rotating items—4 Figs across 4 distinct rarities, 4 Hats &amp; Glasses, 4 Accessories, and 4 Backgrounds—plus tasty Snacks always ready to treat your Fig!
           </p>
         </div>
 
@@ -188,7 +209,7 @@ export function ShopSection() {
         </div>
       </div>
 
-      {/* 5 Shop Category Filters */}
+      {/* Shop Category Filters */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
         {SHOP_FILTERS.map((tab) => (
           <button
@@ -291,7 +312,62 @@ export function ShopSection() {
         </section>
       )}
 
-      {/* 2. Backgrounds (4 Weekly Backgrounds) */}
+      {/* 2. Hats & Glasses (4 Weekly Hats & Eyewear) */}
+      {(filter === 'all' || filter === 'hats_glasses') && (
+        <section className="space-y-4">
+          <div>
+            <h2 className="font-display text-lg font-bold text-[#332732]">
+              Hats &amp; Glasses ({rotation.hatsAndGlasses.length})
+            </h2>
+            <p className="text-xs text-[#6B5A66]">
+              Cute berets, sunhats, froggy beanies, crowns, and tinted glasses that fit right onto your Fig.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {rotation.hatsAndGlasses.map((item) =>
+              renderShopItemCard(item, item.category === 'hat' ? 'Hat' : 'Glasses')
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* 3. Snacks & Treats */}
+      {(filter === 'all' || filter === 'snacks') && (
+        <section className="space-y-4">
+          <div>
+            <h2 className="font-display text-lg font-bold text-[#332732]">
+              Snacks ({rotation.snacks.length})
+            </h2>
+            <p className="text-xs text-[#6B5A66]">
+              Pastries, boba tea, macarons, and taiyaki snacks to boost your Fig’s Fullness &amp; Happiness!
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {rotation.snacks.map((item) => renderShopItemCard(item, 'Snack'))}
+          </div>
+        </section>
+      )}
+
+      {/* 4. Accessories & Props (4 Weekly Accessories) */}
+      {(filter === 'all' || filter === 'accessories') && (
+        <section className="space-y-4">
+          <div>
+            <h2 className="font-display text-lg font-bold text-[#332732]">
+              Accessories ({rotation.accessories.length})
+            </h2>
+            <p className="text-xs text-[#6B5A66]">
+              Bows, scarves, flower crowns, cheek hearts, and holdable toys.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {rotation.accessories.map((item) =>
+              renderShopItemCard(item, item.category === 'toy' ? 'Holdable Prop' : 'Accessory')
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* 5. Backgrounds (4 Weekly Backgrounds) */}
       {(filter === 'all' || filter === 'backgrounds') && (
         <section className="space-y-4">
           <div>
@@ -304,40 +380,6 @@ export function ShopSection() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {rotation.backgrounds.map((item) => renderShopItemCard(item, 'Background'))}
-          </div>
-        </section>
-      )}
-
-      {/* 3. Outfits (4 Weekly Outfits) */}
-      {(filter === 'all' || filter === 'outfits') && (
-        <section className="space-y-4">
-          <div>
-            <h2 className="font-display text-lg font-bold text-[#332732]">
-              Outfits ({rotation.outfits.length})
-            </h2>
-            <p className="text-xs text-[#6B5A66]">
-              Soft knitwear, overalls, and capes sculpted to fit your 3D Figs.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {rotation.outfits.map((item) => renderShopItemCard(item, 'Outfit'))}
-          </div>
-        </section>
-      )}
-
-      {/* 4. Accessories (4 Weekly Accessories) */}
-      {(filter === 'all' || filter === 'accessories') && (
-        <section className="space-y-4">
-          <div>
-            <h2 className="font-display text-lg font-bold text-[#332732]">
-              Accessories ({rotation.accessories.length})
-            </h2>
-            <p className="text-xs text-[#6B5A66]">
-              Bows, hats, glasses, flower crowns, and holdable props.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {rotation.accessories.map((item) => renderShopItemCard(item, 'Accessory'))}
           </div>
         </section>
       )}
@@ -364,7 +406,7 @@ export function ShopSection() {
                 }`}
               >
                 {previewItem
-                  ? `${previewItem.rarity} · ${previewItem.category === 'background' ? 'Background' : previewItem.category === 'clothing' ? 'Outfit' : 'Accessory'}`
+                  ? `${previewItem.rarity} · ${getItemCategoryLabel(previewItem)}`
                   : previewFig
                     ? `${previewFig.rarity} · ${previewFig.animalTier || 'Basic'} ${previewFig.animalType}`
                     : ''}
@@ -384,16 +426,25 @@ export function ShopSection() {
                 <VinylFigurine speciesId={previewFig.id} size="lg" reaction="pet" />
               ) : previewItem?.category === 'background' ? (
                 <ShopItemArt item={previewItem} size={260} />
+              ) : previewItem?.category === 'food' ? (
+                <div className="flex items-center justify-center gap-4">
+                  <ShopItemArt item={previewItem} size={96} />
+                  {activePet && (
+                    <VinylFigurine
+                      speciesId={activePet.speciesId}
+                      size="md"
+                      reaction="feed"
+                      equippedHatId={activePet.equippedHatId}
+                      equippedAccessoryId={activePet.equippedAccessoryId}
+                      equippedToyId={activePet.equippedToyId}
+                    />
+                  )}
+                </div>
               ) : previewItem && activePet ? (
                 <VinylFigurine
                   speciesId={activePet.speciesId}
                   size="lg"
                   reaction="dress"
-                  equippedOutfitId={
-                    previewItem.category === 'clothing'
-                      ? previewItem.id
-                      : activePet.equippedOutfitId
-                  }
                   equippedHatId={
                     previewItem.category === 'hat' ? previewItem.id : activePet.equippedHatId
                   }
@@ -413,7 +464,13 @@ export function ShopSection() {
 
             <p className="text-xs text-[#6B5A66] text-center">
               {previewItem
-                ? `${previewItem.description}${previewItem.category !== 'background' && activePet ? ` (Previewing on ${activePet.nickname})` : ''}`
+                ? `${previewItem.description}${
+                    previewItem.category !== 'background' &&
+                    previewItem.category !== 'food' &&
+                    activePet
+                      ? ` (Previewing on ${activePet.nickname})`
+                      : ''
+                  }`
                 : previewFig
                   ? `${previewFig.tagline} — ${previewFig.personality}. Unlocking activates this Fig in your Fig Hub!`
                   : ''}

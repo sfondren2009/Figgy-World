@@ -23,10 +23,10 @@ export function getPlushCacheKey(opts: PlushRenderOptions): string {
         ? 'feed'
         : 'idle';
   return [
-    'v4',
+    'v5',
     opts.speciesId,
     moodPose,
-    opts.equippedOutfitId || '',
+    '',
     opts.equippedHatId || '',
     opts.equippedAccessoryId || '',
     opts.equippedToyId || '',
@@ -1115,65 +1115,7 @@ function add3DOutfitsAndGear(
   opts: PlushRenderOptions,
   bumpTex: THREE.CanvasTexture
 ) {
-  // 1. Outfit on Torso
-  if (opts.equippedOutfitId) {
-    const item = getShopItemById(opts.equippedOutfitId);
-    if (item) {
-      const mainMat = makeFabricMat(item.swatchColor, bumpTex);
-      const trimMat = makeFabricMat(item.secondaryColor || '#FFFFFF', bumpTex);
-      const goldMat = makeGoldMat();
-
-      // Form-fitted plush shirt/jacket shell snugly wrapping torso without hiding front paws
-      const jacketGeo = new THREE.SphereGeometry(0.65, 36, 24);
-      const pos = jacketGeo.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        let x = pos.getX(i);
-        let y = pos.getY(i);
-        let z = pos.getZ(i);
-        const ny = y / 0.65;
-        const pear = 0.87 + 0.23 * smoothstep(0.75, -0.45, ny);
-        x *= pear * 1.03;
-        z *= pear * 0.98;
-        y *= 0.96;
-        if (y < -0.42) y = -0.42 + (y + 0.42) * 0.2;
-        pos.setXYZ(i, x, y, z);
-      }
-      jacketGeo.computeVertexNormals();
-      const jacket = new THREE.Mesh(jacketGeo, mainMat);
-      jacket.position.set(0, -0.94, 0);
-      bodyGroup.add(jacket);
-
-      // Compact snug neck trim
-      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.042, 12, 28), trimMat);
-      collar.rotation.x = Math.PI / 2;
-      collar.position.set(0, -0.45, 0.03);
-      bodyGroup.add(collar);
-
-      if (item.id === 'outfit_sky_overalls') {
-        const bib = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.3, 0.12), mainMat);
-        bib.position.set(0, -0.84, 0.55);
-        bodyGroup.add(bib);
-
-        ([-1, 1] as const).forEach((side) => {
-          const strap = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.3, 0.07), mainMat);
-          strap.position.set(side * 0.21, -0.58, 0.54);
-          bodyGroup.add(strap);
-          const clasp = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), goldMat);
-          clasp.position.set(side * 0.21, -0.71, 0.62);
-          bodyGroup.add(clasp);
-        });
-      } else {
-        [-0.7, -0.88, -1.06].forEach((by) => {
-          const btn = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10), trimMat);
-          btn.scale.set(1, 1, 0.55);
-          btn.position.set(0, by, 0.64);
-          bodyGroup.add(btn);
-        });
-      }
-    }
-  }
-
-  // 2. Hats on Crown
+  // 1. Hats on Crown (body outfits removed to keep styling lightweight & pure)
   if (opts.equippedHatId) {
     const hat = getShopItemById(opts.equippedHatId);
     if (hat) {
@@ -1218,6 +1160,39 @@ function add3DOutfitsAndGear(
         const gem = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 10), trim);
         gem.position.set(0, 0.02, 0.31);
         hatGroup.add(gem);
+      } else if (hat.id === 'hat_straw_sunhat') {
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.72, 0.05, 28), mat);
+        brim.position.set(0, -0.02, 0);
+        hatGroup.add(brim);
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.4, 22, 16), mat);
+        dome.scale.set(1.04, 0.78, 1.04);
+        dome.position.set(0, 0.1, 0);
+        hatGroup.add(dome);
+        const ribbon = new THREE.Mesh(new THREE.TorusGeometry(0.41, 0.045, 10, 26), trim);
+        ribbon.rotation.x = Math.PI / 2;
+        ribbon.position.set(0, 0.03, 0);
+        hatGroup.add(ribbon);
+      } else if (hat.id === 'hat_frog_beanie') {
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.44, 22, 16), mat);
+        cap.scale.set(1.06, 0.85, 1.02);
+        hatGroup.add(cap);
+        const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.43, 0.08, 12, 26), mat);
+        cuff.rotation.x = Math.PI / 2;
+        cuff.position.set(0, -0.06, 0);
+        hatGroup.add(cuff);
+        const pupilMat = new THREE.MeshStandardMaterial({ color: '#2B1B18', roughness: 0.35 });
+        ([-1, 1] as const).forEach((s) => {
+          const bump = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 12), mat);
+          bump.position.set(s * 0.24, 0.34, 0.1);
+          hatGroup.add(bump);
+          const eyeWhite = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10), trim);
+          eyeWhite.scale.set(1, 1, 0.55);
+          eyeWhite.position.set(s * 0.24, 0.35, 0.21);
+          hatGroup.add(eyeWhite);
+          const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 8), pupilMat);
+          pupil.position.set(s * 0.24, 0.35, 0.255);
+          hatGroup.add(pupil);
+        });
       } else if (hat.id === 'hat_baker_toque') {
         const band = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.32, 0.22, 20), mat);
         hatGroup.add(band);
@@ -1270,18 +1245,43 @@ function add3DOutfitsAndGear(
         knot.position.set(0, 0, 0.03);
         bowGroup.add(knot);
         bodyGroup.add(bowGroup);
-      } else if (acc.id === 'acc_round_glasses') {
+      } else if (
+        acc.id === 'acc_round_glasses' ||
+        acc.id === 'acc_heart_glasses' ||
+        acc.id === 'acc_star_glasses'
+      ) {
+        const isShades = acc.id !== 'acc_round_glasses';
         const frameMat = new THREE.MeshPhysicalMaterial({
           color: new THREE.Color(acc.swatchColor),
-          metalness: 0.72,
+          metalness: acc.id === 'acc_heart_glasses' ? 0.25 : 0.72,
           roughness: 0.25,
+        });
+        const lensMat = new THREE.MeshPhysicalMaterial({
+          color: new THREE.Color(acc.secondaryColor || '#FCE8EE'),
+          transparent: true,
+          opacity: isShades ? 0.42 : 0.16,
+          roughness: 0.1,
         });
         ([-1, 1] as const).forEach((s) => {
           const eyePt = projectFrontSurface(headSurfaceTargets, s * 0.43, -0.14);
-          const rim = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.022, 10, 24), frameMat);
+          const rimRadius = acc.id === 'acc_heart_glasses' ? 0.25 : 0.24;
+          const rim = new THREE.Mesh(
+            new THREE.TorusGeometry(rimRadius, acc.id === 'acc_heart_glasses' ? 0.032 : 0.024, 10, 24),
+            frameMat
+          );
           rim.position.set(eyePt.x, eyePt.y, eyePt.z + 0.09);
           rim.rotation.y = s * 0.2;
+          if (acc.id === 'acc_heart_glasses') {
+            rim.scale.set(1.08, 0.96, 1);
+          } else if (acc.id === 'acc_star_glasses') {
+            rim.scale.set(1.12, 1.02, 1);
+          }
           headGroup.add(rim);
+
+          const lens = new THREE.Mesh(new THREE.CircleGeometry(rimRadius * 0.92, 24), lensMat);
+          lens.position.set(eyePt.x, eyePt.y, eyePt.z + 0.088);
+          lens.rotation.y = s * 0.2;
+          headGroup.add(lens);
         });
         const bridgePt = projectFrontSurface(headSurfaceTargets, 0, -0.12);
         const bridge = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.24, 8), frameMat);
@@ -1570,7 +1570,7 @@ function buildFigurineSceneObject(
     const hasNeckAccessory = accList.some((id) =>
       ['acc_satin_bow', 'acc_lavender_scarf', 'acc_pearl_necklace'].includes(id)
     );
-    if (!opts.equippedOutfitId && !hasNeckAccessory) {
+    if (!hasNeckAccessory) {
       const bandana = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.068, 12, 28), bowMat);
       bandana.rotation.x = Math.PI / 2 + 0.1;
       bandana.position.set(0, -0.48, 0.05);
@@ -1607,7 +1607,7 @@ function buildFigurineSceneObject(
     blossom.add(center);
     headGroup.add(blossom);
 
-    if (!opts.equippedOutfitId && !opts.equippedAccessoryId) {
+    if (!opts.equippedAccessoryId) {
       const collarMat = makeFabricMat(locked ? '#C9BAC3' : '#F491B0', ctx.bumpTexture);
       const bellMat = locked ? shadeMat : makeGoldMat();
       const collar = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.06, 12, 24), collarMat);

@@ -16,7 +16,6 @@ import { PET_SPECIES } from '../data/catalog';
 import { calculateSavingsPlan, formatCurrency, getDefaultTargetDate } from '../lib/savingsMath';
 import { VinylFigurine } from './VinylFigurine';
 import { CherryBlossomLayer } from './CherryBlossomLayer';
-import welcomeVinylShelfImg from '../assets/images/welcome_vinyl_shelf_1796875983975.jpg';
 import type { GoalCategory, SavingsSchedule } from '../types/app';
 
 type AuthMode = 'welcome' | 'register' | 'login' | 'reset';
@@ -633,20 +632,22 @@ export function AuthOnboarding() {
             Track your savings goals manually with zero bank connections, earn XP &amp; Star Points on real progress, collect basic-to-exotic Figs, and style their cozy homes.
           </p>
 
-          <div className="rounded-3xl overflow-hidden border border-[#F2D3DF] bg-white/90 backdrop-blur-xs shadow-[0_14px_34px_-16px_rgba(216,90,130,0.24)] grid grid-cols-1 sm:grid-cols-12 items-center">
-            <div className="sm:col-span-7 h-56 sm:h-72">
+          <div className="rounded-3xl overflow-hidden border border-[#F2D3DF] bg-white/90 backdrop-blur-xs shadow-[0_14px_34px_-16px_rgba(216,90,130,0.28)]">
+            <div className="aspect-video w-full overflow-hidden bg-[#FFF1F6]">
               <img
-                src={welcomeVinylShelfImg}
-                alt="Collectible Figs on a sunlit birch shelf"
+                src="/assets/aistudio/51C64EDA-A941-4639-843F-147AEDFEC0AA_bcb895fe.png"
+                alt="Figgy World keyart featuring collectible pastel Figs in a sunny meadow"
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-center"
               />
             </div>
-            <div className="sm:col-span-5 p-5 bg-gradient-to-br from-[#FFF1F6] via-[#FFF8FB] to-[#F3EDFF] flex flex-col items-center justify-center text-center h-full">
-              <VinylFigurine speciesId="pip_bunny" size="md" reaction="idle" />
-              <p className="text-xs font-semibold text-[#332732] mt-2">
+            <div className="px-5 py-3 bg-gradient-to-r from-[#FFF1F6] via-[#FFF8FB] to-[#F3EDFF] border-t border-[#F4DCE6] flex items-center justify-between gap-3">
+              <p className="text-xs font-semibold text-[#332732]">
                 Your chosen Fig stays yours until you unlock more in the Shop!
               </p>
+              <span className="text-[11px] font-semibold text-[#C24570] whitespace-nowrap">
+                Save · Collect · Play
+              </span>
             </div>
           </div>
 
@@ -656,8 +657,8 @@ export function AuthOnboarding() {
               <p className="text-xs text-[#6B5A66]">Basic to Exotic &amp; Mythic</p>
             </div>
             <div>
-              <p className="font-display text-lg font-bold text-[#332732]">45+ Items</p>
-              <p className="text-xs text-[#6B5A66]">Weekly shop, outfits &amp; homes</p>
+              <p className="font-display text-lg font-bold text-[#332732]">40+ Items</p>
+              <p className="text-xs text-[#6B5A66]">Hats, glasses, snacks &amp; homes</p>
             </div>
             <div>
               <p className="font-display text-lg font-bold text-[#332732]">100% Manual</p>
