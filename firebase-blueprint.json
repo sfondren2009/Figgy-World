@@ -1,0 +1,259 @@
+{
+  "entities": {
+    "UsernameClaim": {
+      "title": "UsernameClaim",
+      "description": "Public uniqueness index mapping normalized lowercase usernames to user UIDs without exposing PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-zA-Z0-9_]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile, XP level, Star Coin balance, weekly check-in state, preferences, and active pet state.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-zA-Z0-9_]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "coins": { "type": "number" },
+        "xp": { "type": "number" },
+        "totalDeposited": { "type": "number" },
+        "activePetId": { "type": "string", "maxLength": 64 },
+        "activeRoomId": { "type": "string", "maxLength": 64 },
+        "monthlySpendLimit": { "type": "number" },
+        "onboardingCompleted": { "type": "boolean" },
+        "streakCount": { "type": "number" },
+        "lastDepositDate": { "type": "string", "maxLength": 32 },
+        "lastBudgetCheckWeek": { "type": "string", "maxLength": 16 },
+        "dailyMiniGameCoins": { "type": "number" },
+        "lastMiniGameDate": { "type": "string", "maxLength": 32 },
+        "audioBgmEnabled": { "type": "boolean" },
+        "audioSfxEnabled": { "type": "boolean" },
+        "audioBgmVolume": { "type": "number" },
+        "audioSfxVolume": { "type": "number" },
+        "privacyHideBalances": { "type": "boolean" },
+        "claimedMilestones": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "username",
+        "email",
+        "coins",
+        "totalDeposited",
+        "activePetId",
+        "activeRoomId",
+        "monthlySpendLimit",
+        "onboardingCompleted",
+        "streakCount",
+        "lastDepositDate",
+        "audioBgmEnabled",
+        "audioSfxEnabled",
+        "audioBgmVolume",
+        "audioSfxVolume",
+        "privacyHideBalances",
+        "claimedMilestones",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavingsGoal": {
+      "title": "SavingsGoal",
+      "description": "A manual user savings goal with target amount, schedule, and anti-farming high-water tracking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "category": { "type": "string", "enum": ["Emergency", "Travel", "Dream", "Tech", "Gift", "Home"] },
+        "targetAmount": { "type": "number" },
+        "currentAmount": { "type": "number" },
+        "highWaterAmount": { "type": "number" },
+        "schedule": { "type": "string", "enum": ["weekly", "biweekly", "monthly"] },
+        "targetDate": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "status": { "type": "string", "enum": ["active", "completed"] },
+        "rewardClaimed": { "type": "boolean" },
+        "milestonePctClaimed": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "category",
+        "targetAmount",
+        "currentAmount",
+        "highWaterAmount",
+        "schedule",
+        "targetDate",
+        "status",
+        "rewardClaimed",
+        "milestonePctClaimed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavingsTransaction": {
+      "title": "SavingsTransaction",
+      "description": "Immutable record of a manual savings deposit or withdrawal.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "goalId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "goalName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "type": { "type": "string", "enum": ["deposit", "withdrawal"] },
+        "amount": { "type": "number" },
+        "note": { "type": "string", "maxLength": 140 },
+        "pointsEarned": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "goalId", "goalName", "type", "amount", "note", "pointsEarned", "createdAt"]
+    },
+    "SpendingExpense": {
+      "title": "SpendingExpense",
+      "description": "Manual spending entry for category tracking and monthly budget comparison.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "category": { "type": "string", "enum": ["Food", "Shopping", "Bills", "Fun", "Transit", "Other"] },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "note": { "type": "string", "maxLength": 140 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "category", "amount", "date", "note", "createdAt"]
+    },
+    "OwnedPet": {
+      "title": "OwnedPet",
+      "description": "An unlocked collectible virtual pet figurine owned by the user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "speciesId": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "nickname": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "happiness": { "type": "number" },
+        "hunger": { "type": "number" },
+        "energy": { "type": "number" },
+        "playfulness": { "type": "number" },
+        "equippedOutfitId": { "type": "string", "maxLength": 64 },
+        "equippedHatId": { "type": "string", "maxLength": 64 },
+        "equippedAccessoryId": { "type": "string", "maxLength": 64 },
+        "equippedToyId": { "type": "string", "maxLength": 64 },
+        "interactionsCount": { "type": "number" },
+        "unlockedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "speciesId",
+        "nickname",
+        "happiness",
+        "hunger",
+        "energy",
+        "playfulness",
+        "equippedOutfitId",
+        "equippedHatId",
+        "equippedAccessoryId",
+        "equippedToyId",
+        "interactionsCount",
+        "unlockedAt",
+        "updatedAt"
+      ]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "An owned virtual shop item in the user's inventory.",
+      "type": "object",
+      "properties": {
+        "itemId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["clothing", "hat", "accessory", "food", "toy", "furniture", "background", "animation"] },
+        "quantity": { "type": "number" },
+        "purchasedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["itemId", "ownerId", "category", "quantity", "purchasedAt", "updatedAt"]
+    },
+    "SavedOutfit": {
+      "title": "SavedOutfit",
+      "description": "A saved outfit combination preset for a figurine.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "petId": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "outfitId": { "type": "string", "maxLength": 64 },
+        "hatId": { "type": "string", "maxLength": 64 },
+        "accessoryId": { "type": "string", "maxLength": 64 },
+        "toyId": { "type": "string", "maxLength": 64 },
+        "roomId": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "petId", "outfitId", "hatId", "accessoryId", "toyId", "roomId", "createdAt"]
+    },
+    "RoomDecoration": {
+      "title": "RoomDecoration",
+      "description": "Placed furniture or decor item inside the interactive room.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "slot": { "type": "string", "enum": ["left", "right", "shelf", "floor"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "itemId", "roomId", "slot", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/usernames/{usernameLower}": {
+      "schema": { "$ref": "#/entities/UsernameClaim" },
+      "description": "Public single-doc lookup for username availability without PII."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile, XP, coin balance, and settings."
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/SavingsGoal" },
+      "description": "User-owned manual savings goals."
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/SavingsTransaction" },
+      "description": "Immutable deposit and withdrawal log entries."
+    },
+    "/users/{userId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/SpendingExpense" },
+      "description": "Manual spending entries."
+    },
+    "/users/{userId}/pets/{petId}": {
+      "schema": { "$ref": "#/entities/OwnedPet" },
+      "description": "Unlocked collectible figurines and their care stats/equipped items."
+    },
+    "/users/{userId}/inventory/{itemId}": {
+      "schema": { "$ref": "#/entities/InventoryItem" },
+      "description": "Owned shop items and consumables."
+    },
+    "/users/{userId}/outfits/{outfitId}": {
+      "schema": { "$ref": "#/entities/SavedOutfit" },
+      "description": "Saved outfit combinations."
+    },
+    "/users/{userId}/roomLayout/{placementId}": {
+      "schema": { "$ref": "#/entities/RoomDecoration" },
+      "description": "Placed furniture and room decorations."
+    }
+  }
+}

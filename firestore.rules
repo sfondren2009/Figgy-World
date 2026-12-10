@@ -1,0 +1,459 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUsernameClaim(data) {
+      return data.keys().hasAll(['uid', 'username', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'username', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.uid == request.auth.uid &&
+        data.username is string &&
+        data.username.size() >= 3 &&
+        data.username.size() <= 24 &&
+        data.username.matches('^[a-zA-Z0-9_]+$') &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'username', 'email', 'coins', 'totalDeposited',
+          'activePetId', 'activeRoomId', 'monthlySpendLimit',
+          'onboardingCompleted', 'streakCount', 'lastDepositDate',
+          'audioBgmEnabled', 'audioSfxEnabled', 'audioBgmVolume',
+          'audioSfxVolume', 'privacyHideBalances', 'claimedMilestones',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'username', 'email', 'coins', 'xp', 'totalDeposited',
+          'activePetId', 'activeRoomId', 'monthlySpendLimit',
+          'onboardingCompleted', 'streakCount', 'lastDepositDate',
+          'lastBudgetCheckWeek', 'dailyMiniGameCoins', 'lastMiniGameDate',
+          'audioBgmEnabled', 'audioSfxEnabled', 'audioBgmVolume',
+          'audioSfxVolume', 'privacyHideBalances', 'claimedMilestones',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        data.uid == request.auth.uid &&
+        data.username is string &&
+        data.username.size() >= 3 &&
+        data.username.size() <= 24 &&
+        data.username.matches('^[a-zA-Z0-9_]+$') &&
+        isBoundedString(data.email, 3, 160) &&
+        data.coins is number && data.coins >= 0 && data.coins <= 10000000 &&
+        (!('xp' in data) || (data.xp is number && data.xp >= 0 && data.xp <= 10000000)) &&
+        data.totalDeposited is number && data.totalDeposited >= 0 && data.totalDeposited <= 1000000000 &&
+        isBoundedString(data.activePetId, 0, 64) &&
+        isBoundedString(data.activeRoomId, 0, 64) &&
+        data.monthlySpendLimit is number && data.monthlySpendLimit >= 0 && data.monthlySpendLimit <= 100000000 &&
+        data.onboardingCompleted is bool &&
+        data.streakCount is number && data.streakCount >= 0 && data.streakCount <= 10000 &&
+        isBoundedString(data.lastDepositDate, 0, 32) &&
+        (!('lastBudgetCheckWeek' in data) || isBoundedString(data.lastBudgetCheckWeek, 0, 16)) &&
+        (!('dailyMiniGameCoins' in data) || (data.dailyMiniGameCoins is number && data.dailyMiniGameCoins >= 0 && data.dailyMiniGameCoins <= 100)) &&
+        (!('lastMiniGameDate' in data) || isBoundedString(data.lastMiniGameDate, 0, 32)) &&
+        data.audioBgmEnabled is bool &&
+        data.audioSfxEnabled is bool &&
+        data.audioBgmVolume is number && data.audioBgmVolume >= 0 && data.audioBgmVolume <= 1 &&
+        data.audioSfxVolume is number && data.audioSfxVolume >= 0 && data.audioSfxVolume <= 1 &&
+        data.privacyHideBalances is bool &&
+        data.claimedMilestones is list &&
+        data.claimedMilestones.size() <= 50 &&
+        (data.claimedMilestones.size() == 0 || (data.claimedMilestones[0] is string && data.claimedMilestones[0].size() <= 64)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSavingsGoal(data, userId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'category', 'targetAmount',
+          'currentAmount', 'highWaterAmount', 'schedule', 'targetDate',
+          'status', 'rewardClaimed', 'milestonePctClaimed', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'category', 'targetAmount',
+          'currentAmount', 'highWaterAmount', 'schedule', 'targetDate',
+          'status', 'rewardClaimed', 'milestonePctClaimed', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        isBoundedString(data.name, 1, 60) &&
+        data.category in ['Emergency', 'Travel', 'Dream', 'Tech', 'Gift', 'Home'] &&
+        data.targetAmount is number && data.targetAmount > 0 && data.targetAmount <= 100000000 &&
+        data.currentAmount is number && data.currentAmount >= 0 && data.currentAmount <= 100000000 &&
+        data.highWaterAmount is number && data.highWaterAmount >= 0 && data.highWaterAmount <= 100000000 &&
+        data.schedule in ['weekly', 'biweekly', 'monthly'] &&
+        isBoundedString(data.targetDate, 4, 32) &&
+        data.status in ['active', 'completed'] &&
+        data.rewardClaimed is bool &&
+        data.milestonePctClaimed is number && data.milestonePctClaimed >= 0 && data.milestonePctClaimed <= 100 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSavingsTransaction(data, userId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'goalId', 'goalName', 'type', 'amount', 'note', 'pointsEarned', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'goalId', 'goalName', 'type', 'amount', 'note', 'pointsEarned', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        isValidId(data.goalId) &&
+        isBoundedString(data.goalName, 1, 60) &&
+        data.type in ['deposit', 'withdrawal'] &&
+        data.amount is number && data.amount > 0 && data.amount <= 10000000 &&
+        isBoundedString(data.note, 0, 140) &&
+        data.pointsEarned is number && data.pointsEarned >= 0 && data.pointsEarned <= 5000 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSpendingExpense(data, userId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'title', 'category', 'amount', 'date', 'note', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'title', 'category', 'amount', 'date', 'note', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        isBoundedString(data.title, 1, 60) &&
+        data.category in ['Food', 'Shopping', 'Bills', 'Fun', 'Transit', 'Other'] &&
+        data.amount is number && data.amount > 0 && data.amount <= 10000000 &&
+        isBoundedString(data.date, 4, 32) &&
+        isBoundedString(data.note, 0, 140) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidOwnedPet(data, userId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'speciesId', 'nickname', 'happiness', 'hunger',
+          'energy', 'playfulness', 'equippedOutfitId', 'equippedHatId',
+          'equippedAccessoryId', 'equippedToyId', 'interactionsCount',
+          'unlockedAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'speciesId', 'nickname', 'happiness', 'hunger',
+          'energy', 'playfulness', 'equippedOutfitId', 'equippedHatId',
+          'equippedAccessoryId', 'equippedToyId', 'interactionsCount',
+          'unlockedAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        isBoundedString(data.speciesId, 1, 48) &&
+        isBoundedString(data.nickname, 1, 30) &&
+        data.happiness is number && data.happiness >= 0 && data.happiness <= 100 &&
+        data.hunger is number && data.hunger >= 0 && data.hunger <= 100 &&
+        data.energy is number && data.energy >= 0 && data.energy <= 100 &&
+        data.playfulness is number && data.playfulness >= 0 && data.playfulness <= 100 &&
+        isBoundedString(data.equippedOutfitId, 0, 64) &&
+        isBoundedString(data.equippedHatId, 0, 64) &&
+        isBoundedString(data.equippedAccessoryId, 0, 64) &&
+        isBoundedString(data.equippedToyId, 0, 64) &&
+        data.interactionsCount is number && data.interactionsCount >= 0 && data.interactionsCount <= 1000000 &&
+        data.unlockedAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInventoryItem(data, userId) {
+      return data.keys().hasAll([
+          'itemId', 'ownerId', 'category', 'quantity', 'purchasedAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'itemId', 'ownerId', 'category', 'quantity', 'purchasedAt', 'updatedAt'
+        ]) &&
+        isValidId(data.itemId) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.category in ['clothing', 'hat', 'accessory', 'food', 'toy', 'furniture', 'background', 'animation'] &&
+        data.quantity is number && data.quantity >= 0 && data.quantity <= 999 &&
+        data.purchasedAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSavedOutfit(data, userId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'petId', 'outfitId', 'hatId', 'accessoryId', 'toyId', 'roomId', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'petId', 'outfitId', 'hatId', 'accessoryId', 'toyId', 'roomId', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        isBoundedString(data.name, 1, 40) &&
+        isBoundedString(data.petId, 1, 48) &&
+        isBoundedString(data.outfitId, 0, 64) &&
+        isBoundedString(data.hatId, 0, 64) &&
+        isBoundedString(data.accessoryId, 0, 64) &&
+        isBoundedString(data.toyId, 0, 64) &&
+        isBoundedString(data.roomId, 0, 64) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidRoomDecoration(data, userId) {
+      return data.keys().hasAll(['id', 'ownerId', 'itemId', 'roomId', 'slot', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'itemId', 'roomId', 'slot', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerId) &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        isBoundedString(data.itemId, 1, 64) &&
+        isBoundedString(data.roomId, 1, 64) &&
+        data.slot in ['left', 'right', 'shelf', 'floor'] &&
+        data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // Username uniqueness index (No PII, single-doc get only, never list)
+    match /usernames/{usernameLower} {
+      allow get: if isValidId(usernameLower) && usernameLower.size() >= 3 && usernameLower.size() <= 24;
+      allow list: if false;
+      allow create: if isVerified() &&
+        isValidId(usernameLower) &&
+        usernameLower.size() >= 3 && usernameLower.size() <= 24 &&
+        usernameLower.matches('^[a-z0-9_]+$') &&
+        isValidUsernameClaim(incoming()) &&
+        incoming().username.lower() == usernameLower &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerified() && isValidId(usernameLower) && existing().uid == request.auth.uid;
+    }
+
+    // Private User Profile
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Action: Account / Settings Update
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'username', 'email', 'monthlySpendLimit', 'audioBgmEnabled',
+            'audioSfxEnabled', 'audioBgmVolume', 'audioSfxVolume',
+            'privacyHideBalances', 'updatedAt'
+          ]) ||
+          // Action: Complete Onboarding or Select Active Pet/Room
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'onboardingCompleted', 'activePetId', 'activeRoomId', 'coins', 'xp', 'updatedAt'
+          ]) ||
+          // Action: Savings Progress / Budget Check-In / Mini-Game / Shop Spend
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'coins', 'xp', 'totalDeposited', 'streakCount', 'lastDepositDate',
+            'lastBudgetCheckWeek', 'dailyMiniGameCoins', 'lastMiniGameDate',
+            'claimedMilestones', 'activePetId', 'activeRoomId', 'updatedAt'
+          ])
+        );
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // Subcollection: Savings Goals
+      match /goals/{goalId} {
+        allow get: if isValidId(userId) && isValidId(goalId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) &&
+          isValidId(goalId) &&
+          isOwner(userId) &&
+          isValidSavingsGoal(incoming(), userId) &&
+          incoming().id == goalId &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) &&
+          isValidId(goalId) &&
+          isOwner(userId) &&
+          isValidSavingsGoal(incoming(), userId) &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().highWaterAmount >= existing().highWaterAmount &&
+          incoming().milestonePctClaimed >= existing().milestonePctClaimed &&
+          (!existing().rewardClaimed || incoming().rewardClaimed == true) && (
+            // Action: Edit goal details
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'category', 'targetAmount', 'schedule', 'targetDate', 'status', 'updatedAt'
+            ]) ||
+            // Action: Record deposit or withdrawal
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'currentAmount', 'highWaterAmount', 'status', 'rewardClaimed', 'milestonePctClaimed', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(goalId) && isOwner(userId);
+      }
+
+      // Subcollection: Immutable Savings Transactions
+      match /transactions/{txId} {
+        allow get: if isValidId(userId) && isValidId(txId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) &&
+          isValidId(txId) &&
+          isOwner(userId) &&
+          isValidSavingsTransaction(incoming(), userId) &&
+          incoming().id == txId &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId)/goals/$(incoming().goalId));
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(txId) && isOwner(userId);
+      }
+
+      // Subcollection: Manual Spending Expenses
+      match /expenses/{expenseId} {
+        allow get: if isValidId(userId) && isValidId(expenseId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) &&
+          isValidId(expenseId) &&
+          isOwner(userId) &&
+          isValidSpendingExpense(incoming(), userId) &&
+          incoming().id == expenseId &&
+          incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(expenseId) && isOwner(userId);
+      }
+
+      // Subcollection: Collectible Virtual Pets
+      match /pets/{petId} {
+        allow get: if isValidId(userId) && isValidId(petId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) &&
+          isValidId(petId) &&
+          isOwner(userId) &&
+          isValidOwnedPet(incoming(), userId) &&
+          incoming().id == petId &&
+          incoming().unlockedAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) &&
+          isValidId(petId) &&
+          isOwner(userId) &&
+          isValidOwnedPet(incoming(), userId) &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().speciesId == existing().speciesId &&
+          incoming().unlockedAt == existing().unlockedAt &&
+          incoming().updatedAt == request.time && (
+            // Action: Pet interaction (pet, feed, play, gift)
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'happiness', 'hunger', 'energy', 'playfulness', 'interactionsCount', 'updatedAt'
+            ]) ||
+            // Action: Customize outfit / accessories / nickname
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'nickname', 'equippedOutfitId', 'equippedHatId', 'equippedAccessoryId', 'equippedToyId', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(petId) && isOwner(userId);
+      }
+
+      // Subcollection: Shop Inventory
+      match /inventory/{itemId} {
+        allow get: if isValidId(userId) && isValidId(itemId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) &&
+          isValidId(itemId) &&
+          isOwner(userId) &&
+          isValidInventoryItem(incoming(), userId) &&
+          incoming().itemId == itemId &&
+          incoming().purchasedAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) &&
+          isValidId(itemId) &&
+          isOwner(userId) &&
+          isValidInventoryItem(incoming(), userId) &&
+          incoming().itemId == existing().itemId &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().category == existing().category &&
+          incoming().purchasedAt == existing().purchasedAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['quantity', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(itemId) && isOwner(userId);
+      }
+
+      // Subcollection: Saved Outfits
+      match /outfits/{outfitId} {
+        allow get: if isValidId(userId) && isValidId(outfitId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) &&
+          isValidId(outfitId) &&
+          isOwner(userId) &&
+          isValidSavedOutfit(incoming(), userId) &&
+          incoming().id == outfitId &&
+          incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(outfitId) && isOwner(userId);
+      }
+
+      // Subcollection: Placed Room Decorations
+      match /roomLayout/{placementId} {
+        allow get: if isValidId(userId) && isValidId(placementId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) &&
+          isValidId(placementId) &&
+          isOwner(userId) &&
+          isValidRoomDecoration(incoming(), userId) &&
+          incoming().id == placementId &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) &&
+          isValidId(placementId) &&
+          isOwner(userId) &&
+          isValidRoomDecoration(incoming(), userId) &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['itemId', 'roomId', 'slot', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(placementId) && isOwner(userId);
+      }
+    }
+  }
+}

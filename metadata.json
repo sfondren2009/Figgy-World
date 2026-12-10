@@ -1,0 +1,6 @@
+{
+  "name": "MochiPocket",
+  "description": "A cozy gamified savings tracker with interactive collectible vinyl pets, outfits, room decorating, and Star Coin rewards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
